@@ -111,6 +111,17 @@ put('/*__DATA__*/', DATA); put('{{JSONLD}}', JSONLD); put('{{MENU_STATIC}}', MEN
   html = html.replace(new RegExp(`(data-c="${k}"[^>]*>)[^<]*(<)`, 'g'), (m, a, b) => a + esc(shop[k] || '') + b);
 });
 
+// 社群、地圖、電話連結也預先寫好（不用等程式跑完，搜尋引擎與慢速手機都看得到真的連結）
+const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((shop.name + ' ' + shop.address).trim());
+const telHref = shop.phone ? 'tel:' + String(shop.phone).replace(/[^\d+]/g, '') : '';
+[['sfIg', shop.instagram], ['sfFb', shop.facebook], ['sfTt', shop.tiktok], ['igNote', shop.instagram], ['fbNote', shop.facebook], ['ttMore', shop.tiktok],
+ ['mapLink', mapUrl], ['mapBtn', mapUrl], ['ibAddr', mapUrl], ['mbMap', mapUrl], ['ibTel', telHref], ['mbCall', telHref]].forEach(([id, u]) => {
+  if (u) html = html.replace(new RegExp(`(id="${id}"[^>]*?href=")[^"]*(")`), (m, a, b) => a + esc(u) + b);
+});
+const socLis = [['Instagram', shop.instagram], ['Facebook', shop.facebook], ['TikTok', shop.tiktok]].filter(x => x[1])
+  .map(([n, u]) => `<li class="soc"><a href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a></li>`).join('');
+html = html.replace('<button class="lnk" type="button" data-line>LINE</button></li></ul>', m => m.replace('</ul>', socLis + '</ul>'));
+
 // ---- 輸出 ----
 const out = path.join(__dirname, 'dist');
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out);
@@ -118,6 +129,8 @@ fs.writeFileSync(path.join(out, 'index.html'), html);
 const copy = (src, dst) => { if (!fs.existsSync(src)) return; if (fs.statSync(src).isDirectory()) { fs.mkdirSync(dst, { recursive: true }); fs.readdirSync(src).forEach(f => copy(path.join(src, f), path.join(dst, f))); } else fs.copyFileSync(src, dst); };
 ['img', 'admin', 'og-image.jpg'].forEach(f => copy(path.join(__dirname, f), path.join(out, f)));
 const cfg = path.join(out, 'admin', 'config.yml'); fs.writeFileSync(cfg, fs.readFileSync(cfg, 'utf8').split('{{SITE}}').join(U));
+// Cloudflare Pages 快取設定：圖片快取 7 天（換圖後最慢 7 天內更新；檔名不同則立即生效），網頁本身每次都確認最新
+fs.writeFileSync(path.join(out, '_headers'), `/img/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n/og-image.jpg\n  Cache-Control: public, max-age=604800\n/\n  Cache-Control: public, max-age=0, must-revalidate\n/admin/*\n  X-Robots-Tag: noindex\n`);
 fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${U}sitemap.xml\n`);
 const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${U}</loc><lastmod>${today}</lastmod></url>\n</urlset>\n`);
