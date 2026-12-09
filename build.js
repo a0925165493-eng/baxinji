@@ -131,6 +131,49 @@ const copy = (src, dst) => { if (!fs.existsSync(src)) return; if (fs.statSync(sr
 const cfg = path.join(out, 'admin', 'config.yml'); fs.writeFileSync(cfg, fs.readFileSync(cfg, 'utf8').split('{{SITE}}').join(U));
 // Cloudflare Pages 快取設定：圖片快取 7 天（換圖後最慢 7 天內更新；檔名不同則立即生效），網頁本身每次都確認最新
 fs.writeFileSync(path.join(out, '_headers'), `/img/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n/og-image.jpg\n  Cache-Control: public, max-age=604800\n/\n  Cache-Control: public, max-age=0, must-revalidate\n/admin/*\n  X-Robots-Tag: noindex\n`);
+// llms.txt：給 AI 助理看的店家簡介（Markdown），內容一律從後台資料自動產生，改後台就會跟著更新
+{
+  const dayLine = [1, 2, 3, 4, 5, 6, 0].map(i => `- ${['週日', '週一', '週二', '週三', '週四', '週五', '週六'][i]}：${H[i] ? H[i].replace(/,/g, '、') : '公休'}`).join('\n');
+  const menuMd = Object.entries(MENU).map(([k, c]) => `### ${k}\n${c.note ? c.note + '\n' : ''}\n` + c.items.map(i => `- ${i.n}${i.d ? `（${i.d}）` : ''}${i.p ? `：NT$${i.p}` : ''}${i.hot ? '（麻辣，可選辣度）' : ''}`).join('\n')).join('\n\n');
+  const links = [['官方網站', U], ['菜單', U + '#menu-sec'], ['營業時間與交通', U + '#visit'], ['Google 地圖導航', mapUrl], ['LINE 官方帳號', shop.lineUrl], ['Uber Eats 外送', shop.ubereats], ['foodpanda 外送', shop.foodpanda], ['Facebook', shop.facebook], ['Instagram', shop.instagram], ['TikTok', shop.tiktok], ['YouTube', shop.youtube]]
+    .filter(x => x[1]).map(([n, u]) => `- [${n}](${u})`).join('\n');
+  const llms = `# ${shop.name}${shop.branch ? '（' + shop.branch + '）' : ''}
+
+> ${shop.slogan || ''}。${shop.intro || ''}位於${shop.address}，提供內用、外帶與外送。
+
+## 店家資訊
+
+- 地址：${shop.address}
+- 電話：${shop.phone}
+- 付款：店內僅收現金
+- 停車：${shop.parking || ''}
+
+## 營業時間
+
+${dayLine}
+
+颱風、連假等臨時異動會公告在 Facebook、Instagram 與 LINE。
+
+## 辣度
+
+${LEVELS.map(l => `- ${l.name}：${l.sub || ''}`).join('\n')}
+
+## 菜單（${up || ''} 更新，價格以店內公告為準）
+
+${menuMd}
+
+## 常見問題
+
+${FAQ.map(([q, a]) => `- **${q}** ${a}`).join('\n')}
+
+## 連結
+
+${links}
+`;
+  fs.writeFileSync(path.join(out, 'llms.txt'), llms);
+}
+// 404 頁：沒有這個檔案時 Cloudflare 會回首頁且狀態 200，讓 Lighthouse 誤判 llms.txt／AI 資訊清單格式錯誤；有 404.html 就會正確回 404
+fs.writeFileSync(path.join(out, '404.html'), `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>找不到這個頁面｜${esc(shop.name)}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fffcf7;color:#2a2420;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;text-align:center;padding:24px}a{display:inline-block;margin-top:18px;background:#8b1a1f;color:#fff;padding:12px 26px;text-decoration:none;border-radius:2px}img{width:96px;height:96px}</style></head><body><main><img src="/img/logo.png" alt="${esc(shop.name)} Logo"><h1>找不到這個頁面</h1><p>網址可能打錯了，或頁面已經移除。</p><a href="/">回到${esc(shop.name)}首頁</a></main></body></html>`);
 fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${U}sitemap.xml\n`);
 const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${U}</loc><lastmod>${today}</lastmod></url>\n</urlset>\n`);
