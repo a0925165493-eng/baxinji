@@ -707,13 +707,15 @@ body{overflow-x:clip}
   .gamegrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:44px;align-items:center}
   .game h2{color:#fff;margin-bottom:10px}.game .kicker{color:var(--gold-l)}
   .game p{color:#f1e2dd;max-width:520px;margin:0 0 22px}
-  .gart{aspect-ratio:4/3;background:#ffffff0f;border:1px solid #e3c99455;display:grid;place-items:center}
-  .gart svg{width:72%;height:auto}
+  .gart{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;border:1px solid #e3c99480;box-shadow:0 18px 40px #0006;background:#1a0d0b}
+  .gart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+  .gart:hover img{transform:scale(1.03)}
+  .gart span{position:absolute;left:10px;bottom:10px;font-size:.75rem;background:#000000a0;color:#fff;padding:2px 10px;border-radius:2px}
   .btn.gold{background:var(--gold-l);border-color:var(--gold-l);color:var(--red-dd);font-weight:700}
   .btn.gold:hover{background:#fff;border-color:#fff}
-  @media (max-width:620px){.gamegrid{grid-template-columns:1fr;gap:22px}.gart{aspect-ratio:16/9}.game .btn{width:100%}}
+  @media (max-width:620px){.gamegrid{grid-template-columns:1fr;gap:22px}.gart{aspect-ratio:16/10}.game .btn{width:100%}}
   </style><div class="wrap gamegrid">
-    <div class="gart" aria-hidden="true"><svg viewBox="0 0 240 170"><g fill="none" stroke="#e3c994" stroke-width="3" stroke-linejoin="round"><path d="M30 150V80l45-38 45 38v70z"/><path d="M62 150v-36h26v36"/><path d="M130 150V96l35-30 35 30v54z"/><rect x="153" y="106" width="24" height="20"/><path d="M14 150h212"/></g><g fill="#e2b34e"><ellipse cx="112" cy="34" rx="9" ry="8"/><circle cx="100" cy="20" r="4"/><circle cx="109" cy="14" r="4"/><circle cx="119" cy="15" r="4"/><circle cx="126" cy="23" r="4"/><ellipse cx="156" cy="46" rx="7" ry="6"/><circle cx="147" cy="36" r="3"/><circle cx="154" cy="31" r="3"/><circle cx="162" cy="32" r="3"/><circle cx="167" cy="39" r="3"/></g></svg></div>
+    <a class="gart" href="https://pet-town.wuei-app.workers.dev/" target="_blank" rel="noopener"><img src="img/pet-town.jpg" alt="毛孩小鎮遊戲畫面：鎮長八辛吉在小鎮廣場迎接玩家" width="1280" height="800" loading="lazy"><span>實際遊戲畫面</span></a>
     <div>
       <div class="kicker">MINI GAME</div>
       <h2>毛孩小鎮</h2>
