@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-25",
+  "updated": "2026-12-17",
   "categories": [
     {
       "name": "鍋底系列",
@@ -104,7 +104,7 @@
         {
           "name": "鳥蛋",
           "detail": "3顆",
-          "price": "10",
+          "price": "15",
           "spicy": false
         },
         {
@@ -174,14 +174,14 @@
           "spicy": false
         },
         {
-          "name": "蟹肉棒",
-          "detail": "",
+          "name": "蟹味棒",
+          "detail": "魚漿製品",
           "price": "35",
           "spicy": false
         },
         {
           "name": "老油條",
-          "detail": "",
+          "detail": "激推！",
           "price": "35",
           "spicy": false
         },
@@ -195,7 +195,7 @@
     },
     {
       "name": "肉品海鮮",
-      "note": "",
+      "note": "本店豬、牛、羊肉片為重組肉，僅供熟食。",
       "items": [
         {
           "name": "豬肉片",
@@ -235,7 +235,7 @@
         },
         {
           "name": "鯛魚片",
-          "detail": "",
+          "detail": "台灣鯛／吳郭魚",
           "price": "60",
           "spicy": false
         }
